@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { sampleMessages } from '../data/sampleMessages'
 
+// crypto.randomUUID solo existe en contextos seguros (https o localhost).
+// Al abrir la app por IP en la red local (vite --host) fallaría al enviar.
+const createId = () =>
+  typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+    ? crypto.randomUUID()
+    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+
 /**
  * Estado del chat 100 % en el cliente.
  * Los puntos marcados con TODO(backend) son donde se enchufará
@@ -19,6 +26,7 @@ export function useChat() {
   const connect = useCallback((name) => {
     const trimmed = name.trim()
     if (!trimmed) return
+    clearTimeout(connectTimer.current) // evita dos conexiones si se envía dos veces seguidas
     setStatus('connecting')
     // TODO(backend): abrir conexión con el servidor y registrar al usuario.
     // Simulamos una pequeña latencia para mostrar el estado "conectando".
@@ -35,19 +43,21 @@ export function useChat() {
     setUsername('')
   }, [])
 
+  // Solo cambia al conectar o desconectar, así MessageInput (memo) no se
+  // vuelve a renderizar con cada mensaje nuevo.
   const sendMessage = useCallback(
     (text) => {
       const trimmed = text.trim()
       if (!trimmed || status !== 'connected') return false
       const message = {
-        id: crypto.randomUUID(),
+        id: createId(),
         username,
         timestamp: new Date().toISOString(),
         text: trimmed,
       }
       // TODO(backend): enviar el mensaje al servidor; los mensajes entrantes
       // se añadirán con setMessages desde el handler de suscripción.
-      setMessages((prev) => [...prev, message])
+      setMessages((prev) => [...prev, message]) // setState funcional (rerender-functional-setstate)
       return true
     },
     [status, username],

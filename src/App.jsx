@@ -10,7 +10,7 @@ export default function App() {
 
   return (
     <div className="flex h-dvh justify-center sm:p-6">
-      <main className="flex w-full max-w-3xl flex-col overflow-hidden bg-white/90 shadow-xl shadow-zinc-900/5 ring-1 ring-zinc-200/70 backdrop-blur transition-colors duration-300 sm:rounded-3xl dark:bg-zinc-900/90 dark:shadow-black/30 dark:ring-zinc-800">
+      <main className="flex w-full max-w-3xl flex-col overflow-hidden bg-white/90 shadow-xl shadow-zinc-900/5 ring-1 ring-zinc-200/70 backdrop-blur transition-colors duration-300 motion-reduce:transition-none sm:rounded-3xl dark:bg-zinc-900/90 dark:shadow-black/30 dark:ring-zinc-800">
         <Header
           isDark={isDark}
           onToggleTheme={toggleTheme}
