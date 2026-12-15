@@ -5,10 +5,12 @@ import { spinner } from './icons'
 const buttonBase =
   'inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-60'
 
-export default function ConnectionControls({ status, username, onConnect, onDisconnect }) {
+export default function ConnectionControls({ status, username, serverError, onConnect, onDisconnect, onClearError }) {
   const [name, setName] = useState('')
-  const [error, setError] = useState('')
+  const [localError, setLocalError] = useState('')
   const inputRef = useRef(null)
+  // Error de validación local o del servidor (nombre en uso, servidor caído...).
+  const error = localError || serverError
 
   if (status === 'connected') {
     return (
@@ -42,7 +44,7 @@ export default function ConnectionControls({ status, username, onConnect, onDisc
     e.preventDefault()
     if (connecting) return
     if (!name.trim()) {
-      setError('Escribe un nombre de usuario')
+      setLocalError('Escribe un nombre de usuario')
       inputRef.current?.focus()
       return
     }
@@ -62,7 +64,8 @@ export default function ConnectionControls({ status, username, onConnect, onDisc
           value={name}
           onChange={(e) => {
             setName(e.target.value)
-            if (error) setError('')
+            if (localError) setLocalError('')
+            if (serverError) onClearError()
           }}
           placeholder="Tu usuario…"
           autoComplete="off"

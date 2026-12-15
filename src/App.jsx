@@ -6,7 +6,19 @@ import { useChat } from './hooks/useChat'
 
 export default function App() {
   const { isDark, toggleTheme } = useTheme()
-  const { status, isConnected, username, messages, connect, disconnect, sendMessage } = useChat()
+  const {
+    status,
+    isConnected,
+    username,
+    messages,
+    events,
+    onlineCount,
+    error,
+    connect,
+    disconnect,
+    sendMessage,
+    clearError,
+  } = useChat()
 
   return (
     <div className="flex h-dvh justify-center sm:p-6">
@@ -16,10 +28,13 @@ export default function App() {
           onToggleTheme={toggleTheme}
           status={status}
           username={username}
+          onlineCount={onlineCount}
+          error={error}
           onConnect={connect}
           onDisconnect={disconnect}
+          onClearError={clearError}
         />
-        <MessageList messages={messages} currentUser={isConnected ? username : null} />
+        <MessageList messages={messages} events={events} currentUser={isConnected ? username : null} />
         <MessageInput disabled={!isConnected} onSend={sendMessage} />
       </main>
     </div>

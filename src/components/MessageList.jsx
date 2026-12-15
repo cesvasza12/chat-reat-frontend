@@ -1,12 +1,17 @@
-import { memo, useEffect, useEffectEvent, useRef } from 'react'
+import { memo, useEffect, useEffectEvent, useMemo, useRef } from 'react'
 import MessageItem from './MessageItem'
+import SystemNotice from './SystemNotice'
+import { buildTimeline } from '../services/chatApi'
 
 // Distancia (px) al fondo por debajo de la cual seguimos "pegados" al final.
 const STICK_THRESHOLD = 80
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-function MessageList({ messages, currentUser }) {
+function MessageList({ messages: chatMessages, events, currentUser }) {
+  // Mensajes + avisos de entrada/salida en una sola línea de tiempo. Solo se
+  // recalcula cuando cambia alguna de las dos listas.
+  const messages = useMemo(() => buildTimeline(chatMessages, events), [chatMessages, events])
   const containerRef = useRef(null)
   // Refs para valores transitorios (rerender-use-ref-transient-values):
   // cambian con cada scroll y no deben provocar renders.
@@ -66,9 +71,13 @@ function MessageList({ messages, currentUser }) {
       className="flex-1 overflow-y-auto overscroll-contain px-4 py-6 sm:px-6"
     >
       <ul className="flex flex-col gap-5" role="log" aria-label="Mensajes">
-        {messages.map((m) => (
-          <MessageItem key={m.id} message={m} isOwn={currentUser != null && m.username === currentUser} />
-        ))}
+        {messages.map((m) =>
+          m.kind === 'event' ? (
+            <SystemNotice key={m.id} event={m} />
+          ) : (
+            <MessageItem key={m.id} message={m} isOwn={currentUser != null && m.username === currentUser} />
+          ),
+        )}
       </ul>
     </div>
   )

@@ -10,7 +10,17 @@ const STATUS = {
   disconnected: { label: 'Desconectado', dot: 'bg-zinc-400' },
 }
 
-function Header({ isDark, onToggleTheme, status, username, onConnect, onDisconnect }) {
+function Header({
+  isDark,
+  onToggleTheme,
+  status,
+  username,
+  onlineCount,
+  error,
+  onConnect,
+  onDisconnect,
+  onClearError,
+}) {
   const { label, dot } = STATUS[status]
 
   // Un solo ThemeToggle: el orden visual cambia con CSS (order-*) en vez de
@@ -26,12 +36,20 @@ function Header({ isDark, onToggleTheme, status, username, onConnect, onDisconne
           <p className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400" role="status">
             <span className={`size-2 rounded-full ${dot}`} aria-hidden="true" />
             {label}
+            {status === 'connected' ? <span className="tabular-nums"> · {onlineCount} en línea</span> : null}
           </p>
         </div>
       </div>
 
       <div className="order-3 flex w-full min-w-0 sm:order-2 sm:w-auto">
-        <ConnectionControls status={status} username={username} onConnect={onConnect} onDisconnect={onDisconnect} />
+        <ConnectionControls
+          status={status}
+          username={username}
+          serverError={error}
+          onConnect={onConnect}
+          onDisconnect={onDisconnect}
+          onClearError={onClearError}
+        />
       </div>
 
       <div className="order-2 sm:order-3">
