@@ -7,12 +7,21 @@ export const WS_URL = `${wsProtocol}//${window.location.host}/ws`
 export const DESTINATIONS = {
   join: '/app/chat.join',
   send: '/app/chat.send',
+  typing: '/app/chat.typing',
+  typingUpdates: '/topic/typing',
   messages: '/topic/messages',
   users: '/topic/users',
   events: '/topic/events',
   joined: '/user/queue/joined',
   errors: '/user/queue/errors',
 }
+
+/**
+ * Tiempos del estado "escribiendo" (ms). Mientras se escribe se reenvía `typing: true`
+ * como mucho cada HEARTBEAT; tras IDLE sin teclear se envía `false`. Quien lo recibe lo
+ * hace caducar tras TTL sin noticias (HEARTBEAT + IDLE + margen), por si el `false` se pierde.
+ */
+export const TYPING = { HEARTBEAT: 3000, IDLE: 2000, TTL: 6000 }
 
 /** ChatMessageDto del backend -> forma que usan los componentes. */
 export const toMessage = ({ id, username, content, sentAt }) => ({

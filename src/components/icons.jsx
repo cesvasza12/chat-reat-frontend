@@ -24,6 +24,14 @@ export const sendIcon = (
   </svg>
 )
 
+export const smileIcon = (
+  <svg {...strokeProps} className="size-5">
+    <circle cx="12" cy="12" r="10" />
+    <path d="M8 14s1.5 2 4 2 4-2 4-2" />
+    <path d="M9 9h.01M15 9h.01" />
+  </svg>
+)
+
 export const moonIcon = (
   <svg viewBox="0 0 24 24" fill="currentColor" className="size-4" aria-hidden="true">
     <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" />

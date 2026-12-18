@@ -1,6 +1,7 @@
 import Header from './components/Header'
 import MessageList from './components/MessageList'
 import MessageInput from './components/MessageInput'
+import TypingIndicator from './components/TypingIndicator'
 import { useTheme } from './hooks/useTheme'
 import { useChat } from './hooks/useChat'
 
@@ -12,11 +13,13 @@ export default function App() {
     username,
     messages,
     events,
+    typingUsers,
     onlineCount,
     error,
     connect,
     disconnect,
     sendMessage,
+    notifyTyping,
     clearError,
   } = useChat()
 
@@ -35,7 +38,8 @@ export default function App() {
           onClearError={clearError}
         />
         <MessageList messages={messages} events={events} currentUser={isConnected ? username : null} />
-        <MessageInput disabled={!isConnected} onSend={sendMessage} />
+        <TypingIndicator users={typingUsers} />
+        <MessageInput disabled={!isConnected} onSend={sendMessage} onTyping={notifyTyping} />
       </main>
     </div>
   )
